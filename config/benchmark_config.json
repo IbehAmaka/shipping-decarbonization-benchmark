@@ -1,0 +1,90 @@
+{
+  "benchmark_year": 2025,
+  "model": "claude-sonnet-5",
+  "candidate_pages_per_indicator": 6,
+  "mrv_reconciliation_tolerance_pct": 10,
+  "ocr_if_sparse": false,
+  "ocr_min_avg_chars_per_page": 200,
+
+  "_peers_note": "report_year = fiscal year the downloaded report COVERS (not its release date). Set it to match the PDF you actually have. The MRV cross-check (B4) uses the matching year; put both the 2024 and 2025 mrv CSVs in data/mrv/ so mixed years all reconcile.",
+  "peers": [
+    {"id": "maersk",       "name": "A.P. Moller-Maersk", "tier": 1, "report_year": 2025, "aliases": ["maersk", "a.p. moller", "ap moller", "apmoller"]},
+    {"id": "hapag_lloyd",  "name": "Hapag-Lloyd",         "tier": 1, "report_year": 2025, "aliases": ["hapag-lloyd", "hapag lloyd", "hapag"]},
+    {"id": "zim",          "name": "ZIM",                 "tier": 1, "report_year": 2025, "aliases": ["zim integrated", "zim"]},
+    {"id": "cosco",        "name": "COSCO Shipping",      "tier": 1, "report_year": 2025, "aliases": ["cosco"], "mrv_reconcilable": false, "mrv_note": "COSCO Shipping Lines container fleet is not separately identifiable in EU MRV; matched entities are the group's bulk/tanker/specialised arms"},
+    {"id": "evergreen",    "name": "Evergreen Marine",    "tier": 1, "report_year": 2024, "aliases": ["evergreen"]},
+    {"id": "yang_ming",    "name": "Yang Ming",           "tier": 1, "report_year": 2024, "aliases": ["yang ming", "yangming"]},
+    {"id": "ooil",         "name": "OOIL / OOCL",         "tier": 1, "report_year": 2025, "aliases": ["ooil", "oocl", "orient overseas"]},
+    {"id": "msc",          "name": "MSC",                 "tier": 2, "report_year": 2024, "aliases": ["mediterranean shipping", "msc"], "exclude_aliases": ["cruise"]},
+    {"id": "cma_cgm",      "name": "CMA CGM",             "tier": 2, "report_year": 2025, "aliases": ["cma cgm", "cma-cgm"]},
+    {"id": "one",          "name": "Ocean Network Express", "tier": 2, "report_year": 2025, "aliases": ["ocean network express", "one line"], "mrv_reconcilable": false, "mrv_note": "ONE vessels report under other DoC operator names; not attributable in EU MRV"}
+  ],
+
+  "mrv_columns": {
+    "company": "Company",
+    "co2_tonnes": "Total CO2 emissions [m tonnes]",
+    "reporting_period": "Reporting Period"
+  },
+
+  "indicators": [
+    {"id": "A1", "pillar": "A", "name": "CII rating profile", "weight": 8, "type": "llm",
+     "keywords": ["CII", "carbon intensity indicator", "rating A", "rating band", "energy efficiency rating"],
+     "anchors": {"0": "not disclosed", "1": "mentions CII without figures", "2": "partial band data", "3": "full fleet share by A-E band"}},
+    {"id": "A2", "pillar": "A", "name": "EU ETS exposure", "weight": 8, "type": "llm", "financial": true,
+     "keywords": ["EU ETS", "emissions trading", "allowances", "EUA", "carbon cost", "surrender"],
+     "anchors": {"0": "not disclosed", "1": "mentions ETS qualitatively", "2": "partial exposure figure", "3": "quantified allowance volume or cost for the year"}},
+    {"id": "A3", "pillar": "A", "name": "FuelEU Maritime position", "weight": 9, "type": "llm",
+     "keywords": ["FuelEU", "GHG intensity", "gCO2e/MJ", "well-to-wake", "pooling", "compliance balance"],
+     "anchors": {"0": "not disclosed", "1": "mentions FuelEU qualitatively", "2": "states intensity or target, no strategy", "3": "quantified gap vs target plus pooling/banking strategy"}},
+    {"id": "A4", "pillar": "A", "name": "EEXI compliance", "weight": 5, "type": "llm",
+     "keywords": ["EEXI", "energy efficiency existing ship", "EEDI"],
+     "anchors": {"0": "not disclosed", "1": "mentions EEXI qualitatively", "2": "partial fleet status", "3": "quantified compliant/non-compliant fleet share"}},
+
+    {"id": "B1", "pillar": "B", "name": "Absolute Scope 1 trend", "weight": 7, "type": "llm", "provides_self_reported_co2": true,
+     "keywords": ["Scope 1", "absolute emissions", "GHG emissions", "tonnes CO2", "total emissions", "well-to-wake emissions"],
+     "anchors": {"0": "not disclosed", "1": "single-year figure only", "2": "two-year figure", "3": "three or more consecutive years"}},
+    {"id": "B2", "pillar": "B", "name": "Carbon intensity trend", "weight": 7, "type": "llm",
+     "keywords": ["carbon intensity", "AER", "gCO2 per TEU", "gCO2/dwt-nm", "intensity reduction", "efficiency ratio"],
+     "anchors": {"0": "not disclosed", "1": "single-year intensity", "2": "two-year intensity", "3": "multi-year normalized intensity trend"}},
+    {"id": "B3", "pillar": "B", "name": "Scope 3 completeness", "weight": 6, "type": "llm",
+     "keywords": ["Scope 3", "value chain emissions", "upstream emissions", "category 3", "well-to-tank"],
+     "anchors": {"0": "not disclosed", "1": "mentions Scope 3 without data", "2": "partial categories with method", "3": "material categories quantified with method"}},
+    {"id": "B4", "pillar": "B", "name": "MRV cross-check", "weight": 10, "type": "computed_mrv",
+     "anchors": {"0": "unreconcilable or contradicted by MRV", "1": "large unexplained gap", "2": "gap within explained scope differences", "3": "reconciles within tolerance"}},
+
+    {"id": "C1", "pillar": "C", "name": "Net-zero + interim targets", "weight": 5, "type": "llm",
+     "keywords": ["net zero", "net-zero", "carbon neutral", "2040", "2045", "2050", "interim target", "2030 target"],
+     "anchors": {"0": "no target", "1": "long-term target only", "2": "long-term plus vague interim", "3": "long-term plus quantified <=2030 interim"}},
+    {"id": "C2", "pillar": "C", "name": "SBTi validation", "weight": 5, "type": "llm",
+     "keywords": ["SBTi", "science based targets", "science-based target", "science based target", "science-based", "SBTi-validated", "validated by SBTi", "validated target", "near-term target", "1.5", "well below 2", "target validation", "committed to the science", "net-zero standard"],
+     "anchors": {"0": "no mention", "1": "committed only", "2": "submitted", "3": "validated by SBTi"}},
+    {"id": "C3", "pillar": "C", "name": "Green orderbook share", "weight": 5, "type": "llm",
+     "keywords": ["dual-fuel", "methanol", "ammonia", "newbuild", "orderbook", "green vessels", "TEU capacity"],
+     "anchors": {"0": "not disclosed", "1": "mentions orders qualitatively", "2": "vessel count only", "3": "green newbuilds as % of fleet or TEU"}},
+    {"id": "C4", "pillar": "C", "name": "Alternative fuel actually burned", "weight": 6, "type": "llm",
+     "keywords": ["biofuel", "biodiesel", "bio-methanol", "methanol", "ammonia", "LNG", "alternative fuel", "low-carbon fuel", "low carbon fuel", "green fuel", "renewable fuel", "sustainable fuel", "e-methanol", "HVO", "FAME", "drop-in", "bunkered", "bunkering", "fuel consumed", "fuel consumption", "blend", "uptake", "tonnes of fuel"],
+     "anchors": {"0": "not disclosed", "1": "intends to use", "2": "pilot volumes", "3": "alternative-fuel volume actually consumed disclosed"}},
+    {"id": "C5", "pillar": "C", "name": "Decarbonization capex", "weight": 4, "type": "llm", "financial": true,
+     "keywords": ["capex", "capital expenditure", "investment in decarbonization", "green investment", "transition investment"],
+     "anchors": {"0": "not disclosed", "1": "qualitative", "2": "partial figure", "3": "quantified decarbonization capital allocation"}},
+
+    {"id": "D1", "pillar": "D", "name": "Framework alignment", "weight": 4, "type": "llm",
+     "keywords": ["GRI", "SASB", "TCFD", "ISSB", "CSRD", "reporting standard", "in accordance with"],
+     "anchors": {"0": "none stated", "1": "one framework named", "2": "multiple named", "3": "multiple named and index/mapping provided"}},
+    {"id": "D2", "pillar": "D", "name": "Third-party assurance", "weight": 4, "type": "llm",
+     "keywords": ["assurance", "assured", "verification", "independent auditor", "limited assurance", "reasonable assurance"],
+     "anchors": {"0": "none", "1": "internal review only", "2": "limited assurance", "3": "reasonable assurance of emissions data"}},
+    {"id": "D3", "pillar": "D", "name": "Disclosure granularity", "weight": 3, "type": "llm",
+     "keywords": ["per vessel", "vessel-level", "route", "trade lane", "by ship", "fleet breakdown"],
+     "anchors": {"0": "aggregate only", "1": "some segment breakdown", "2": "route or class breakdown", "3": "vessel-level data"}},
+    {"id": "D4", "pillar": "D", "name": "Numeric density (data per page)", "weight": 4, "type": "computed_density",
+     "anchors": {"0": "almost no data", "1": "sparse", "2": "moderate", "3": "data-rich relative to length"}}
+  ],
+
+  "pillars": {
+    "A": "Regulatory readiness & compliance exposure",
+    "B": "Decarbonization performance",
+    "C": "Transition credibility",
+    "D": "Transparency & governance"
+  }
+}
